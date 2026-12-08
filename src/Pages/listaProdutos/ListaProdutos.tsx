@@ -1,119 +1,87 @@
 import './ListaProdutos.css'
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import type { Produto } from '../../types/Produto'
+import produtoService from '../../services/produtoServece';
 
-function ListaProdutos(){
-    return(
+const ceramicas = [
+    { nome: 'Pratos de Cerâmica Artesanal', descricao: 'Peças feitas à mão com acabamento delicado e tons naturais.', preco: 189 },
+    { nome: 'Caneca Aurora', descricao: 'Uma caneca exclusiva com formas orgânicas para deixar seus momentos mais especiais.', preco: 89 },
+    { nome: 'Bowls de Cerâmica', descricao: 'Design minimalista e acabamento artesanal para trazer delicadeza à sua mesa.', preco: 119 },
+    { nome: 'Vaso Serena', descricao: 'Um vaso de linhas suaves que combina com diferentes ambientes e decorações.', preco: 79 },
+    { nome: 'Jarra Terra', descricao: 'Cerâmica com tons terrosos e formato elegante para decorar ou servir.', preco: 139 },
+    { nome: 'Bule Jardim', descricao: 'Uma peça decorativa inspirada na natureza, com presença delicada e atemporal.', preco: 169 },
+];
+
+function ListaProdutos() {
+    const [produtos, setProdutos] = useState<Produto[]>([]);
+    const [erro, setErro] = useState('');
+    const [carregando, setCarregando] = useState(true);
+    const [parametros] = useSearchParams();
+    const busca = (parametros.get('q') ?? '').toLocaleLowerCase('pt-br');
+    const categoria = Number(parametros.get('categoria'));
+
+    useEffect(() => {
+        produtoService.listar()
+            .then(lista => setProdutos(lista))
+            .catch(() => setErro('Não foi possível carregar os produtos!'))
+            .finally(() => setCarregando(false));
+    }, []);
+
+    // troca nome, descrição e preço pelos de cerâmica, sem alterar o JSON
+    const lista = produtos.map((produto, i) => ({
+        ...produto,
+        nome: ceramicas[i]?.nome ?? produto.nome,
+        descricaoCurta: ceramicas[i]?.descricao ?? produto.descricaoCurta,
+        preco: ceramicas[i]?.preco ?? 0,
+    }));
+
+    const visiveis = lista.filter(produto =>
+        produto.ativo &&
+        (!categoria || produto.categoriaIds.includes(categoria)) &&
+        (!busca || `${produto.nome} ${produto.descricaoCurta}`
+            .toLocaleLowerCase('pt-br')
+            .includes(busca))
+    );
+
+    return (
         <>
-          <main>
+            <main>
+                <div className="catalogo">
+                    <h2>Nosso Catálogo</h2>
+                    <div className="divisor-dourado"></div>
+                    <p>
+                        Peças únicas feita a mão para transformar
+                        seu cotidiano em momentos especiais.
+                    </p>
+                </div>
 
+                <div className="produtos">
+                    {carregando && <p>Carregando produtos...</p>}
+                    {erro && <p>{erro}</p>}
+                    {!carregando && !erro && visiveis.length === 0 && <p>Nenhum produto encontrado.</p>}
 
-
-
-        <div className="catalogo">
-
-
-            <h2>Nosso Catálogo</h2>
-            <div className="divisor-dourado">
-                <img  src="../Ícones/pagelines-brands-solid-full 1.png" alt="" />
-            </div>
-            <p>
-                Peças únicas feita a mão para transformar
-                seu cotidiano em momentos especiais.
-            </p>
-        </div>
-
-
-        <div className="produtos">
-
-
-            <article className="produto">
-                <img  src="../Imagens/pratos ceramica 1.png"
-                    alt="Prato de Cerâmica Artesanal" />
-                <h2>Pratos de Cerâmica Artesanal</h2>
-                <p>Peças feitas à mão com acabamento delicado e tons naturais.</p>
-                <span className="preco">Preço: R$ 189,00</span>
-                <a href=""https://wa.me/5511098567?text=Olá! Quero pedir os Pratos de cerâmica artesanal""
-                 className="btn-pedido">Fazer pedido</a>
-            </article>
-
-
-            <article className="produto">
-                <img  src="../Imagens/copo 1.png"
-                    alt="Caneca de cerâmica artesanal" />
-                <h2>Caneca Aurora</h2>
-                <p>
-                    Uma caneca exclusiva com formas orgânicas
-                    para deixar seus momentos mais especiais.
-                </p>
-                <span className="preco">Preço: R$ 89,00</span>
-                <a href=""https://wa.me/5511098567?text=Olá! Quero pedir os Pratos de cerâmica artesanal""
-                 className="btn-pedido">Fazer pedido</a>
-            </article>
-
-
-            <article className="produto">
-                <img  src="../Imagens/bows 1.png"
-                    alt="Tigelas de cerâmica em tons naturais" />
-                <h2>Bowls de Cerâmica</h2>
-                <p>
-                    Design minimalista e acabamento artesanal
-                    para trazer delicadeza à sua mesa.
-                </p>
-                <span className="preco">Preço: R$ 119,00</span>
-                <a href=""https://wa.me/5511098567?text=Olá! Quero pedir os Pratos de cerâmica artesanal""
-                 className="btn-pedido">Fazer pedido</a>
-            </article>
-
-
-            <article className="produto">
-                <img  src="../Imagens/Vaso Kintsugi com Eucalipto no Lar.png"
-                    alt="Vaso minimalista de cerâmica" />
-                <h2>Vaso Serena</h2>
-                <p>
-                    Um vaso de linhas suaves que combina com
-                    diferentes ambientes e decorações.
-                </p>
-                <span className="preco">Preço: R$ 79,00</span>
-                <a href=""https://wa.me/5511098567?text=Olá! Quero pedir os Pratos de cerâmica artesanal""
-                 className="btn-pedido">Fazer pedido</a>
-            </article>
-
-
-            <article className="produto">
-                <img  src="../Imagens/jara de barro.jpg"
-                    alt="Jarra artesanal de cerâmica" />
-                <h2>Jarra Terra</h2>
-                <p>
-                    Cerâmica com tons terrosos e formato
-                    elegante para decorar ou servir.
-                </p>
-                <span className="preco">Preço: R$ 139,00</span>
-                <a href=""https://wa.me/5511098567?text=Olá! Quero pedir os Pratos de cerâmica artesanal""
-                 className="btn-pedido">Fazer pedido</a>
-            </article>
-
-
-            <article className="produto">
-                <img  src="../Imagens/b6IJZ.jpg"
-                    alt="Peça decorativa artesanal" />
-                <h2>Bule Jardim</h2>
-                <p>
-                    Uma peça decorativa inspirada na natureza,
-                    com presença delicada e atemporal.
-                </p>
-                <span className="preco">Preço: R$ 169,00</span>
-                <a href=""https://wa.me/5511098567?text=Olá! Quero pedir os Pratos de cerâmica artesanal""
-                 className="btn-pedido">Fazer pedido</a>
-            </article>
-
-
-        </div>
-
-
-
-
-    </main>
+                    {visiveis.map(produto => (
+                        <article className="produto" key={produto.id}>
+                            <h2>{produto.nome}</h2>
+                            <p>{produto.descricaoCurta}</p>
+                            <span className="preco">
+                                Preço: {produto.preco.toLocaleString('pt-BR', {
+                                    style: 'currency',
+                                    currency: 'BRL'
+                                })}
+                            </span>
+                            <a
+                                href={`https://wa.me/5511098567?text=${encodeURIComponent(`Olá! Quero pedir: ${produto.nome}`)}`}
+                                className="btn-pedido">
+                                Fazer pedido
+                            </a>
+                        </article>
+                    ))}
+                </div>
+            </main>
         </>
-    )
+    );
 }
 
 export default ListaProdutos;

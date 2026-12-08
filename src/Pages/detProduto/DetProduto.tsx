@@ -3,35 +3,6 @@ import './DetProduto.css'
 import { use, useEffect, useState } from 'react';
 
 function DetProduto() {
-    const ( id ) =useParams();
-    const produtoid = Number(id);
-    const idValido = Number(id);
-    const idValido = Number.isInteger(produtoid) && produtoid >= 1;
-
-    const [produto, setProduto] = useState<Produto | null>(null);
-    const [erro, setErro] = useState("");
-
-    useEffect(() => {
-        if (!idValido) return
-
-        produtoService.buscar(produtoid)
-        .then(item => setProduto(item))
-        .catch(() => setErro("Produto não encontrado"));
-    }, [produtoid, idValido]);
-
-      if (!idValido) return (
-        <main className="container">
-            <p>Produto inválido.</p>
-        </main>
-    );
-
-    if (!produto) return (
-        <main className="container">
-            <p>{erro || 'Carregando produto...'}</p>
-        </main>
-    );
-
-    const imagem = `http://localhost:3000/${produto.imagem}`;
 
 
 

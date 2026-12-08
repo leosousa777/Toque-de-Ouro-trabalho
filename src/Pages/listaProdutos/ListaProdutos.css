@@ -615,7 +615,6 @@ footer p {
 .produto a {
     color: #ffffff;
     font-weight: 500;
-    letter-spacing: 3px;
     font-family: var(--font-secundaria);
     transition: color 0.3s;
     /* Deixa a mudança de cor suave */
